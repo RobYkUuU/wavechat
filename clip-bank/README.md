@@ -6,6 +6,8 @@ Windows desktop app that turns long shopping videos into a searchable library of
 
 **From the installer:** run `Clip-Bank-Setup-1.0.0.exe`. FFmpeg, text recognition and the database are included. The installer is not code-signed, so Windows SmartScreen shows "Windows protected your PC" the first time: choose *More info → Run anyway*.
 
+**Portable zip:** extract it anywhere and run `Clip Bank.exe`. The same SmartScreen notice applies.
+
 **From source (Windows 11):** install [Node.js](https://nodejs.org) 22.12 or newer, then:
 
 ```powershell
@@ -14,6 +16,7 @@ npm ci
 npm run fetch-ffmpeg   # downloads FFmpeg into build/bin, checked against its published SHA-256
 npm start              # run the app
 npm run dist           # build release/Clip-Bank-Setup-<version>.exe
+npm run dist:zip       # build a portable zip instead (also works on Linux)
 ```
 
 The *Clip Bank (Windows)* GitHub Actions workflow also builds the installer on every push. Download it from the run's artifacts.

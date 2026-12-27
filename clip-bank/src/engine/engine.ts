@@ -311,7 +311,7 @@ export class Engine {
     let primary: number | null = null, label: string | null = null;
 
     if (S.vision && visionInstalled()) try {
-      const none = ['a blurry picture of nothing in particular', 'a plain text graphic', 'an outdoor landscape'];
+      const none = ['a blurry picture of nothing in particular', 'a plain text graphic', 'an outdoor landscape', 'an animal or a pet', 'a vehicle or a machine', 'a monument or a tower', 'a cup or a plate on a table'];
       const obj = Object.entries(OBJECT_PROMPTS), cp = cats.filter((k) => k.prompt);
       const [pc, po, pb] = await classify(s, [[...cp.map((k) => k.prompt), ...none], [...obj.map(([, p]) => p), ...none], [...brands.map((b) => `a ${b.name} store with its logo`), 'a store without any visible brand', 'the inside of a home', ...none]]);
       const bi = pc.indexOf(Math.max(...pc)); if (bi < cp.length && pc[bi] >= 0.35) { primary = cp[bi].id; label = cp[bi].name; if (!cat.has(primary)) cat.set(primary, 'vision'); tags.add(cp[bi].name, 'vision', pc[bi]); }

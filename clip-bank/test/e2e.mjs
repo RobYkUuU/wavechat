@@ -12,6 +12,8 @@ const mk = (name, size, src, secs) => execFileSync(ffmpeg, ['-loglevel', 'error'
 mk('Sams Club bulk grocery haul.mp4', '360x640', ['testsrc2', 'gradients=c0=orange:c1=darkgreen:seed=3', 'smptehdbars', 'gradients=c0=navy:c1=red:seed=5'], [2.5, 5, 2, 3]);
 mk('Target checkout vlog.mp4', '640x360', ['gradients=c0=red:c1=white:seed=9', 'testsrc'], [2, 3]);
 const profile = path.join(d, 'profile'), exe = process.env.CLIPBANK_EXE, launch = () => _electron.launch({ ...(exe ? { executablePath: exe } : {}), args: [...(exe ? [] : ['.']), ...(process.platform === 'linux' ? ['--no-sandbox'] : [])], env: { ...process.env, CLIPBANK_USER_DATA: profile } });
+// optional: a folder with the downloaded vision model
+const model = process.env.CLIPBANK_MODEL; if (model) fs.cpSync(model, path.join(profile, 'models', 'clip-vit-base-patch32'), { recursive: true });
 let app = await launch(), win = await app.firstWindow(); const errors = []; const watch = (w) => { w.setDefaultTimeout(10000); w.on('pageerror', (e) => errors.push(e.message)); w.on('console', (m) => m.type() === 'error' && errors.push(m.text())); }; watch(win);
 const shot = async (n) => { if (shots) await win.screenshot({ path: path.join(shots, n + '.png') }); }, nav = (n) => win.locator('.side').getByRole('button', { name: n }).click(), btn = (n) => win.getByRole('button', { name: n, exact: true });
 const pick = (p) => app.evaluate(({ dialog }, p) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [p] }); }, p);
@@ -20,9 +22,9 @@ const call = (m, p) => win.evaluate(([m, p]) => window.clipbank.call(m, p), [m, 
 const idle = () => poll(async () => { const c = (await call('jobs.list')).counts; return !c.queued && !c.running; }, 'jobs');
 try {
   await btn('Use this folder').waitFor(); await win.waitForTimeout(500); await shot('00-setup'); await pick(d); await btn('Change').click(); await win.getByText(path.join(d, 'Clip_Bank')).waitFor(); await btn('Use this folder').click(); await win.getByText('Your library is empty').waitFor();
-  await call('settings.set', { min_free_gb: 0 });
+  await call('settings.set', { min_free_gb: 0, vision: !!model });
   await nav('Import Queue'); await pick(media); await btn('Choose folder').click(); await win.getByLabel('Usage rights').selectOption('owned'); await win.getByRole('button', { name: /^Import 1 item/ }).click(); await win.getByText('2 files queued').waitFor(); await win.waitForTimeout(700); await shot('01-queue'); await idle();
-  const vids = await call('videos.list'); assert.equal(vids.length, 2); assert.ok(vids.every((v) => v.status === 'ready'), JSON.stringify(vids));
+  const vids = await call('videos.list'); assert.equal(vids.length, 2); assert.ok(vids.every((v) => v.status === 'ready' && !v.error), JSON.stringify(vids)); if (model) assert.ok((await call('vision.status')).installed);
   await nav('Scene Editor'); await win.getByLabel('Video', { exact: true }).selectOption({ label: await win.locator('.vidsel option', { hasText: 'Sams' }).textContent() }); await win.locator('.cliplist li button').first().click();
   await poll(() => win.evaluate(() => document.querySelector('.fit video')?.readyState >= 2), 'video playable'); await win.waitForTimeout(400); await shot('02-editor');
   // trim with the mouse, save, then review with the keyboard

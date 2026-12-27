@@ -13,7 +13,8 @@
     "test": "node scripts/test.mjs",
     "test:e2e": "npm run build && node test/e2e.mjs",
     "fetch-ffmpeg": "node scripts/fetch-ffmpeg.mjs",
-    "dist": "npm run build && npm run fetch-ffmpeg && electron-builder --win --publish never"
+    "dist": "npm run build && npm run fetch-ffmpeg && electron-builder --win --publish never",
+    "dist:zip": "npm run build && npm run fetch-ffmpeg && electron-builder --win zip --publish never"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
