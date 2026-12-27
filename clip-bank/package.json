@@ -1,0 +1,42 @@
+{
+  "name": "clip-bank",
+  "productName": "Clip Bank",
+  "version": "1.0.0",
+  "description": "Local footage library: import, scene detection, clip cutting, tagging and campaign export.",
+  "author": "Clip Bank",
+  "private": true,
+  "main": "dist/main/main.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc -p .",
+    "test": "node scripts/test.mjs",
+    "test:e2e": "npm run build && node test/e2e.mjs",
+    "fetch-ffmpeg": "node scripts/fetch-ffmpeg.mjs",
+    "dist": "npm run build && npm run fetch-ffmpeg && electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "lucide-react": "^1.96.0",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@huggingface/tokenizers": "^0.3.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "onnxruntime-web": "^1.31.1",
+    "tesseract.js": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

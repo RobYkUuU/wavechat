@@ -1,0 +1,28 @@
+name: Clip Bank (Windows)
+on:
+  push: { paths: ["clip-bank/**", ".github/workflows/clip-bank.yml"] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: clip-bank } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: clip-bank/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run fetch-ffmpeg
+      - name: Put the bundled FFmpeg on PATH for the tests
+        shell: bash
+        run: cygpath -w "$PWD/build/bin/win32" >> "$GITHUB_PATH"
+      - run: npm test
+      - run: npm run dist
+      - name: Run the packaged app through the main workflow
+        run: node test/e2e.mjs screenshots
+        env: { CLIPBANK_EXE: "release/win-unpacked/Clip Bank.exe" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: clip-bank-windows, path: "clip-bank/release/*.exe\nclip-bank/screenshots", if-no-files-found: warn }

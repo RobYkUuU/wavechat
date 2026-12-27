@@ -1,0 +1,32 @@
+appId: com.clipbank.app
+productName: Clip Bank
+directories: { output: release, buildResources: build }
+files:
+  - dist/**
+  - "!dist/**/*.map"
+  - build/icon.png
+  - package.json
+  - "!node_modules/onnxruntime-web/{lib,docs}/**"
+  - "!node_modules/onnxruntime-web/dist/*"
+  - node_modules/onnxruntime-web/dist/ort.node.min.js
+  - node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.{mjs,wasm}
+  - "!node_modules/@tesseract.js-data/eng/4.0.0/**"
+  - "!node_modules/tesseract.js/dist/**"
+# worker threads, WebAssembly and language data are opened as real files
+asar: true
+asarUnpack: [dist/engine/**, node_modules/**]
+npmRebuild: false
+electronLanguages: [en-US]
+win:
+  target: [{ target: nsis, arch: [x64] }]
+  extraResources: [{ from: build/bin/win32, to: bin }]
+  icon: build/icon.png
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  artifactName: Clip-Bank-Setup-${version}.${ext}
+  # the video library lives outside the program folder and is never touched by the uninstaller
+  deleteAppDataOnUninstall: false
+linux: { target: dir }
+publish: null

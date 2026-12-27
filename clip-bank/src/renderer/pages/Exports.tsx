@@ -1,0 +1,9 @@
+import { FolderOpen, X } from 'lucide-react';
+import { call, fmtDate, sh, useData } from '../api';
+import { Bar, Btn, Empty, Page, useApp } from '../ui';
+const F = { original: 'Original frame', crop: '9:16 crop', blur: '9:16 blurred edges', bars: '9:16 black bars' }, S: Record<string, string> = { queued: 'Queued', running: 'Running', done: 'Done', failed: 'Failed', cancelled: 'Cancelled' };
+export function Exports() {
+  const { act, go } = useApp(), { data } = useData('exports.list', undefined, ['exports']);
+  return <Page title="Exports" sub="Finished folders are in Clip_Bank/Exports. Clip Bank never posts anything.">{data && (data.length ? <section className="panel"><ul className="list">{data.map((e) => <li key={e.id}><span className={`st ${e.status}`}>{S[e.status] ?? e.status}</span><div className="grow"><b>{e.name}</b><small>{e.done} of {e.total} clips · {F[e.options.framing]}{e.options.framing !== 'original' && ` ${e.options.height === 1920 ? '1080p' : '720p'}`}{e.options.mute && ' · no sound'} · {fmtDate(e.created_at)} · {e.folder}</small>{e.status === 'running' && <Bar value={e.done / e.total} />}{e.error && e.status === 'failed' && <small className="badtext">{e.error}</small>}</div>
+    {e.status === 'failed' && <Btn onClick={() => go('queue')}>See job</Btn>}{e.done > 0 && <Btn icon={<FolderOpen size={14} />} onClick={() => act(() => sh('reveal', { kind: 'export', id: e.id }))}>Open folder</Btn>}<Btn kind="quiet" icon={<X size={14} />} title="Remove from this list. Files stay on disk." aria-label="Remove from list" disabled={['queued', 'running'].includes(e.status)} onClick={() => act(() => call('exports.remove', { id: e.id }))} /></li>)}</ul></section> : <Empty title="No exports yet" action={<Btn onClick={() => go('bank')}>Open Clip Bank</Btn>}>Select approved clips and export them, or export a whole campaign.</Empty>)}</Page>;
+}
